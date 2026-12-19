@@ -204,7 +204,7 @@ sys:x:3:3:sys:/dev:/bin/sh</pre></div>
 <div class="lab">What each part means</div>
 <div class="means"><table><tr><td class="k">cat /etc/shadow</td><td>Print the hashes — root only.</td></tr><tr><td class="k">$1$</td><td>Algorithm id: md5crypt. ($5$=sha256, $6$=sha512, $2y$=bcrypt, $y$=yescrypt.)</td></tr><tr><td class="k">msfadmin (middle)</td><td>The salt — random text mixed in so equal passwords hash differently.</td></tr><tr><td class="k">rhyK715KFaBMnilXFzf10/</td><td>The hash itself (22 chars for md5crypt).</td></tr><tr><td class="k">19000:0:99999:7:::</td><td>Password-ageing metadata: last change (days since 1970), min, max, warn.</td></tr></table></div>
 <div class="lab">Why an attacker does this</div>
-<div class="why">This is the prize. With momentary root an attacker copies /etc/shadow and cracks it offline forever after — no further access to the box is needed. We use it in Section 4.</div>
+<div class="why">This is the prize. With momentary root an attacker can view /etc/shadow, which proves the password hashes are exposed. Documenting that exposure is the finding; we stop at viewing it.</div>
 </div><div class="step" style="--c:#f0a955">
 <div class="lab">Predict first</div>
 <div class="predict"><div class="q">How can a normal user change their own password, which is stored in a root-only file?</div>
@@ -221,47 +221,7 @@ sys:x:3:3:sys:/dev:/bin/sh</pre></div>
 <div class="means"><table><tr><td class="k">ls -l</td><td>Long listing with permission bits.</td></tr><tr><td class="k">-rwsr-xr-x</td><td>The 's' where owner-execute (x) would be is the Set-User-ID (SUID) bit.</td></tr><tr><td class="k">root root</td><td>Owner and group are root — so SUID means 'run as root'.</td></tr></table></div>
 <div class="lab">Why an attacker does this</div>
 <div class="why">SUID-root binaries are a top privilege-escalation target: if one is misconfigured or exploitable, a normal user can run code as root. That's the bridge from Section 2 to the escalation stage in Section 3.</div>
-</div></section><section class="sec"><h2 style="color:#b48bd8">Section 4 — Cracking &amp; rainbow tables</h2><p class="intro">We crack the real Metasploitable 2 hashes, then prove a salt beats a rainbow table but not a dictionary.</p><div class="step" style="--c:#b48bd8">
-<div class="lab">Predict first</div>
-<div class="predict"><div class="q">These hashes are SALTED. Will a dictionary attack still crack them?</div>
-<textarea placeholder="Type your prediction before revealing..."></textarea>
-<button class="runbtn pm-hide" style="--c:#b48bd8" onclick="this.nextElementSibling.classList.toggle('on')">Reveal answer</button>
-<div class="reveal"><b>Answer:</b> Yes. A dictionary attack re-hashes each guess WITH the salt (stored in the file). Salt only defeats a pre-computed rainbow table.</div></div>
-<div class="lab">Command</div>
-<div class="term"><div class="tt"><i class="dot1"></i><i class="dot2"></i><i class="dot3"></i><span>kali@kali: ~</span></div>
-<pre><span class="prompt">$</span> <span class="cmd">john --format=md5crypt --wordlist=lab-assets/lab-wordlist.txt lab-assets/shadow.txt</span>
-</pre></div>
-<button class="runbtn" style="--c:#b48bd8" onclick="this.nextElementSibling.classList.toggle('on')">▶ Run</button>
-<div class="out"><div class="lab">Expected output (live Metasploitable 2)</div><pre>Loaded 6 password hashes with 6 different salts (md5crypt [MD5 128/128])
-msfadmin         (msfadmin)
-user             (user)
-postgres         (postgres)
-service          (service)
-batman           (sys)
-123456789        (klog)
-6g 0:00:00:00 DONE (6/6 cracked)</pre></div>
-<div class="lab">What each part means</div>
-<div class="means"><table><tr><td class="k">john</td><td>John the Ripper, the cracker.</td></tr><tr><td class="k">--format=md5crypt</td><td>These are $1$ hashes.</td></tr><tr><td class="k">--wordlist=...</td><td>The list of candidate passwords (rockyou.txt in class).</td></tr><tr><td class="k">lab-assets/shadow.txt</td><td>The six hashes to crack.</td></tr></table></div>
-<div class="lab">Why an attacker does this</div>
-<div class="why">Every hash fell because the password was a weak, guessable word — often the username itself. The algorithm was never broken; the password CHOICE was. A long random password would survive this.</div>
-</div><div class="step" style="--c:#b48bd8">
-<div class="lab">Predict first</div>
-<div class="predict"><div class="q">alice and bob BOTH chose 'password123'. Will their hashes be identical?</div>
-<textarea placeholder="Type your prediction before revealing..."></textarea>
-<button class="runbtn pm-hide" style="--c:#b48bd8" onclick="this.nextElementSibling.classList.toggle('on')">Reveal answer</button>
-<div class="reveal"><b>Answer:</b> No — different salts make the two hashes completely different, even though the password is the same.</div></div>
-<div class="lab">Command</div>
-<div class="term"><div class="tt"><i class="dot1"></i><i class="dot2"></i><i class="dot3"></i><span>kali@kali: ~</span></div>
-<pre><span class="prompt">$</span> <span class="cmd">cat lab-assets/salt-demo.txt</span>
-</pre></div>
-<button class="runbtn" style="--c:#b48bd8" onclick="this.nextElementSibling.classList.toggle('on')">▶ Run</button>
-<div class="out"><div class="lab">Expected output (live Metasploitable 2)</div><pre>alice:$1$Ab12Cd34$GwACh5Hxr.JAfRKgn7d9J0:19000:0:99999:7:::
-bob:$1$Zz99Yy88$uYexDlgxuiAyQsFcWegJR0:19000:0:99999:7:::</pre></div>
-<div class="lab">What each part means</div>
-<div class="means"><table><tr><td class="k">$1$Ab12Cd34$...</td><td>alice's salt is Ab12Cd34.</td></tr><tr><td class="k">$1$Zz99Yy88$...</td><td>bob's salt is Zz99Yy88 — different salt, so different hash.</td></tr></table></div>
-<div class="lab">Why an attacker does this</div>
-<div class="why">A rainbow table (pre-computed un-salted MD5 chains) matches NEITHER line — you'd need one table per salt, which destroys the time-memory trade-off. That's exactly why salts exist. But a dictionary attack still cracks both, because it re-hashes 'password123' with each salt.</div>
-</div></section><section class="sec"><h2 style="color:#4fd38a">Section 5 — Gaining access (Metasploit)</h2><p class="intro">One real vulnerability becomes a root session. We name every piece in CEH vocabulary as we go.</p><div class="step" style="--c:#4fd38a">
+</div></section><section class="sec"><h2 style="color:#4fd38a">Section 4 — Gaining access (Metasploit)</h2><p class="intro">One real vulnerability becomes a root session. We name every piece in CEH vocabulary as we go.</p><div class="step" style="--c:#4fd38a">
 <div class="lab">Predict first</div>
 <div class="predict"><div class="q">After 'use' and 'set RHOSTS', why won't we need to 'set PAYLOAD'?</div>
 <textarea placeholder="Type your prediction before revealing..."></textarea>
@@ -321,8 +281,8 @@ Linux metasploitable 2.6.24-16-server #1 SMP i686 GNU/Linux</pre></div>
 <div class="lab">What each part means</div>
 <div class="means"><table><tr><td class="k">id</td><td>Confirms your effective user is root (uid=0).</td></tr><tr><td class="k">hostname</td><td>Confirms which machine you're on.</td></tr><tr><td class="k">uname -a</td><td>Confirms the OS and kernel — useful for the report and for choosing escalation exploits.</td></tr></table></div>
 <div class="lab">Why an attacker does this</div>
-<div class="why">Proof-of-access is what a client pays for. An ethical hacker captures minimal evidence (id/hostname/uname -a) and stops — gain access and prove it, don't damage the box. From here you could cat /etc/shadow, closing the loop with Section 4.</div>
-</div></section><section class="quiz"><h2>Self-check</h2><div class="qitem"><div class="q">1. Which Nmap option defeats a signature engine that matches a whole packet?</div><span class="qopt" data-correct="0" onclick="pick(this)">-D (decoys)</span><span class="qopt" data-correct="1" onclick="pick(this)">-f (fragmentation)</span><span class="qopt" data-correct="0" onclick="pick(this)">--source-port 53</span><span class="qopt" data-correct="0" onclick="pick(this)">-T5 (insane timing)</span><div class="qwhy">Fragmentation splits the probe so no single fragment matches the signature. Decoys defeat attribution; --source-port defeats a weak firewall rule.</div></div><div class="qitem"><div class="q">2. Where is the password hash for a Linux account actually stored?</div><span class="qopt" data-correct="0" onclick="pick(this)">/etc/passwd</span><span class="qopt" data-correct="1" onclick="pick(this)">/etc/shadow</span><span class="qopt" data-correct="0" onclick="pick(this)">/etc/hosts</span><span class="qopt" data-correct="0" onclick="pick(this)">the SAM file</span><div class="qwhy">/etc/passwd holds names and UIDs (password column is 'x'); the hash lives in root-only /etc/shadow. SAM is the Windows store.</div></div><div class="qitem"><div class="q">3. Two accounts share the password 'password123' but have different salts. What cracks both?</div><span class="qopt" data-correct="0" onclick="pick(this)">A pre-computed rainbow table</span><span class="qopt" data-correct="0" onclick="pick(this)">Nothing — salts make them uncrackable</span><span class="qopt" data-correct="1" onclick="pick(this)">A dictionary attack (John/Hashcat)</span><span class="qopt" data-correct="0" onclick="pick(this)">Only brute force over every character</span><div class="qwhy">A dictionary attack re-hashes each guess with the stored salt, so it cracks both. A rainbow table fails because it has no salted chains.</div></div><div class="qitem"><div class="q">4. In the vsftpd 2.3.4 attack, the root shell you open is the CEH _____.</div><span class="qopt" data-correct="0" onclick="pick(this)">vulnerability</span><span class="qopt" data-correct="0" onclick="pick(this)">exploit</span><span class="qopt" data-correct="0" onclick="pick(this)">payload</span><span class="qopt" data-correct="1" onclick="pick(this)">session (gaining access)</span><div class="qwhy">Vulnerability = CVE-2011-2523; exploit = the module; session = your interactive root shell = the gaining-access phase. No separate payload was set.</div></div></section>
+<div class="why">Proof-of-access is what a client pays for. An ethical hacker captures minimal evidence (id/hostname/uname -a) and stops — gain access and prove it, don't damage the box. From here you could cat /etc/shadow to show the hashes are exposed, closing the loop with Section 2.</div>
+</div></section><section class="quiz"><h2>Self-check</h2><div class="qitem"><div class="q">1. Which Nmap option defeats a signature engine that matches a whole packet?</div><span class="qopt" data-correct="0" onclick="pick(this)">-D (decoys)</span><span class="qopt" data-correct="1" onclick="pick(this)">-f (fragmentation)</span><span class="qopt" data-correct="0" onclick="pick(this)">--source-port 53</span><span class="qopt" data-correct="0" onclick="pick(this)">-T5 (insane timing)</span><div class="qwhy">Fragmentation splits the probe so no single fragment matches the signature. Decoys defeat attribution; --source-port defeats a weak firewall rule.</div></div><div class="qitem"><div class="q">2. Where is the password hash for a Linux account actually stored?</div><span class="qopt" data-correct="0" onclick="pick(this)">/etc/passwd</span><span class="qopt" data-correct="1" onclick="pick(this)">/etc/shadow</span><span class="qopt" data-correct="0" onclick="pick(this)">/etc/hosts</span><span class="qopt" data-correct="0" onclick="pick(this)">the SAM file</span><div class="qwhy">/etc/passwd holds names and UIDs (password column is 'x'); the hash lives in root-only /etc/shadow. SAM is the Windows store.</div></div><div class="qitem"><div class="q">3. In the vsftpd 2.3.4 attack, the root shell you open is the CEH _____.</div><span class="qopt" data-correct="0" onclick="pick(this)">vulnerability</span><span class="qopt" data-correct="0" onclick="pick(this)">exploit</span><span class="qopt" data-correct="0" onclick="pick(this)">payload</span><span class="qopt" data-correct="1" onclick="pick(this)">session (gaining access)</span><div class="qwhy">Vulnerability = CVE-2011-2523; exploit = the module; session = your interactive root shell = the gaining-access phase. No separate payload was set.</div></div></section>
 <div class="foot pm-hide">Host-only / lab targets only. Evasion lowers detection, not the need for authorization. Recovered values and CVE verified 2026-11-01.</div>
 </div>
 <div class="pm-nav"><button onclick="pmPrev()">← Prev</button><span class="pos" id="pmpos"></span><button onclick="pmReveal()">Reveal</button><button onclick="pmNext()">Next →</button><button onclick="present()">Exit</button></div>
